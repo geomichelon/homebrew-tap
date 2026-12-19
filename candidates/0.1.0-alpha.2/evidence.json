@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0-alpha.2",
+  "source_revision": "f5ab6233a41627e9dbb96a6e0e91956cef6a28e6",
+  "status": "unsigned-development-candidate-not-published",
+  "run_id": 50461172239,
+  "artifact_id": 17299450511,
+  "artifact_zip_sha256": "1e813b123ed8fb36e8532948a5e567ba800de7a4fa7ea43788ce71a8031008a3",
+  "archive_sha256": "e886a31117832bba9af9675042cf6e831fa4648e0d006d2297c5017fca552b00",
+  "binary_sha256": "8823b9fc1f4ea787263063bc802873af098277ba791edb3a670f317855e5c978"
+}
