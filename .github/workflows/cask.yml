@@ -1,0 +1,66 @@
+name: Cask distribution acceptance
+
+on:
+  pull_request:
+    paths:
+      - 'Casks/**'
+      - 'Formula/**'
+      - '.github/workflows/cask.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify released archive and cask pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=0.1.0-alpha.2
+          archive="aiseeu-$version-aarch64-apple-darwin.tar.gz"
+          revision=24ed8588e41a71f42edf5cbdc6939b99392a8af3
+          mkdir "$RUNNER_TEMP/cask-release"
+          cd "$RUNNER_TEMP/cask-release"
+          gh release view "v$version" --repo geomichelon/AISEEU --json isDraft,isPrerelease --jq '(.isDraft == false and .isPrerelease == true)' | grep -Fx true
+          gh api "repos/geomichelon/AISEEU/git/ref/tags/v$version" --jq .object.sha | grep -Fx "$revision"
+          gh release download "v$version" --repo geomichelon/AISEEU --pattern "$archive" --pattern "$archive.sha256"
+          shasum -a 256 -c "$archive.sha256"
+          digest=$(shasum -a 256 "$archive" | cut -d ' ' -f 1)
+          grep -F "sha256 \"$digest\"" "$GITHUB_WORKSPACE/Casks/aiseeu.rb"
+          gh attestation verify "$archive" --repo geomichelon/AISEEU --signer-workflow geomichelon/AISEEU/.github/workflows/distribution.yml
+          tar -xOf "$archive" "${archive%.tar.gz}/BUILD-INFO.json" | python3 -c 'import json,sys; assert json.load(sys.stdin)["source_revision"] == sys.argv[1]' "$revision"
+      - name: Install binary-only Cask from isolated tap
+        shell: bash
+        run: |
+          set -euo pipefail
+          tap="$RUNNER_TEMP/aiseeu-cask-tap"
+          mkdir -p "$tap/Casks" "$tap/Formula"
+          cp Casks/aiseeu.rb "$tap/Casks/"
+          cp Formula/aiseeu.rb "$tap/Formula/"
+          git -C "$tap" init -q -b main
+          git -C "$tap" add Casks Formula
+          git -C "$tap" -c user.name=CI -c user.email=ci@example.invalid -c commit.gpgsign=false commit -qm 'Test public Cask and Formula coexistence'
+          brew tap geomichelon/aiseeu-cask-ci "$tap"
+          binary="$(brew --prefix)/bin/aiseeu"
+          test ! -e "$binary" && test ! -L "$binary"
+          # Explicit Cask selection; no developer-tool changes, source builds or quarantine bypass.
+          brew install --cask geomichelon/aiseeu-cask-ci/aiseeu
+          test -L "$binary"
+          test "$("$binary" --version)" = 'aiseeu 0.1.0-alpha.2'
+          "$binary" demo | grep -F 'synthetic fixture only'
+          "$binary" examples | grep -F 'northstar-helpdesk'
+          brew uninstall --cask geomichelon/aiseeu-cask-ci/aiseeu
+          test ! -e "$binary" && test ! -L "$binary"
+          brew untap geomichelon/aiseeu-cask-ci
