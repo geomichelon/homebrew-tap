@@ -1,0 +1,46 @@
+name: Experimental source formula acceptance
+
+on:
+  pull_request:
+    paths:
+      - 'Formula/aiseeu-alpha.rb'
+      - '.github/workflows/alpha-source.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Formula/aiseeu-alpha.rb'
+      - '.github/workflows/alpha-source.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  source-build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install and test pinned source formula
+        shell: bash
+        run: |
+          set -euo pipefail
+          tap="$RUNNER_TEMP/aiseeu-alpha-tap"
+          mkdir -p "$tap/Formula"
+          cp Formula/aiseeu-alpha.rb "$tap/Formula/"
+          git -C "$tap" init -q -b main
+          git -C "$tap" add Formula
+          git -C "$tap" -c user.name=CI -c user.email=ci@example.invalid -c commit.gpgsign=false commit -qm 'Test experimental source formula'
+          brew tap geomichelon/aiseeu-alpha-ci "$tap"
+          brew install --formula geomichelon/aiseeu-alpha-ci/aiseeu-alpha
+          brew test geomichelon/aiseeu-alpha-ci/aiseeu-alpha
+          binary="$(brew --prefix geomichelon/aiseeu-alpha-ci/aiseeu-alpha)/bin/aiseeu"
+          test "$("$binary" --version)" = 'aiseeu 0.1.0-alpha.4'
+          "$binary" demo | grep -F 'synthetic fixture only'
+          brew uninstall --formula geomichelon/aiseeu-alpha-ci/aiseeu-alpha
+          brew untap geomichelon/aiseeu-alpha-ci

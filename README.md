@@ -21,6 +21,28 @@ If you already installed the formula, use `brew uninstall --formula geomichelon/
 
 The pre-existing formula remains available with `brew install --formula geomichelon/tap/aiseeu`, but Homebrew may require current developer tools for that path. Use the Cask by default.
 
+## Experimental alpha.4 — source build
+
+For local development on macOS 15+ Apple Silicon with current Command Line
+Tools/Xcode, install the separate keg-only formula from the official tap:
+
+```sh
+brew update
+brew install --formula geomichelon/tap/aiseeu-alpha
+export PATH="$(brew --prefix geomichelon/tap/aiseeu-alpha)/bin:$PATH"
+aiseeu --version
+aiseeu demo
+```
+
+Expected version: `aiseeu 0.1.0-alpha.4`. This formula compiles the exact
+reviewed main commit `d38ce0462518d86f2ed14fbfad35efde83517296` with the Homebrew Rust compiler and
+locked Cargo dependencies. It is not a precompiled GitHub release, notarized
+binary or attested distribution archive. It may take several minutes to build.
+It is keg-only, so it will not replace the existing public Cask; the PATH
+change applies only to the current terminal session. Do not disable Gatekeeper.
+Use only on trusted local development projects; real staging, remote
+authorization and independent security review remain outstanding.
+
 ## Verification and limitations
 
 The Cask and formula use the actual GitHub Release archive, pinned by SHA-256, from source revision `24ed8588e41a71f42edf5cbdc6939b99392a8af3`. [Distribution CI](https://github.com/geomichelon/AISEEU/actions/runs/50692616810) passed native packaging and attestations; [formula validation CI](https://github.com/geomichelon/homebrew-tap/actions/runs/50693758101) verified the released archive and tested a Homebrew installation on macOS ARM64.
