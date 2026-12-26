@@ -3,7 +3,7 @@ class AiseeuAlpha < Formula
   desc "Experimental AISeeU Community (source build)"
   homepage "https://github.com/geomichelon/AISEEU"
   url "https://github.com/geomichelon/AISEEU.git",
-      revision: "ffd04a8aaefb4b88b767c99f1e71f28ab6e7e1e7"
+      revision: "61efa196ec17b9fdbefe5b801c95189ad0fc27b6"
   version "0.1.0-alpha.5"
   license "Apache-2.0"
 

@@ -36,7 +36,7 @@ aiseeu demo
 ```
 
 Expected version: `aiseeu 0.1.0-alpha.5`. This formula compiles the exact
-CI-validated source revision (must be integrated into AISeeU main before tap merge) `ffd04a8aaefb4b88b767c99f1e71f28ab6e7e1e7` with the Homebrew Rust compiler and
+CI-validated source revision (must be integrated into AISeeU main before tap merge) `61efa196ec17b9fdbefe5b801c95189ad0fc27b6` with the Homebrew Rust compiler and
 locked Cargo dependencies. It is not a precompiled GitHub release, notarized
 binary or attested distribution archive. It may take several minutes to build.
 It is keg-only, so it will not replace the existing public Cask; the PATH
