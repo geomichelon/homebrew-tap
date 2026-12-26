@@ -3,8 +3,8 @@ class AiseeuAlpha < Formula
   desc "Experimental AISeeU Community (source build)"
   homepage "https://github.com/geomichelon/AISEEU"
   url "https://github.com/geomichelon/AISEEU.git",
-      revision: "d38ce0462518d86f2ed14fbfad35efde83517296"
-  version "0.1.0-alpha.4"
+      revision: "ffd04a8aaefb4b88b767c99f1e71f28ab6e7e1e7"
+  version "0.1.0-alpha.5"
   license "Apache-2.0"
 
   keg_only "the experimental build must not replace the public AISeeU Cask"
