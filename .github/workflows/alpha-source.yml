@@ -40,7 +40,10 @@ jobs:
           brew install --formula geomichelon/aiseeu-alpha-ci/aiseeu-alpha
           brew test geomichelon/aiseeu-alpha-ci/aiseeu-alpha
           binary="$(brew --prefix geomichelon/aiseeu-alpha-ci/aiseeu-alpha)/bin/aiseeu"
-          test "$("$binary" --version)" = 'aiseeu 0.1.0-alpha.4'
+          test "$("$binary" --version)" = 'aiseeu 0.1.0-alpha.5'
           "$binary" demo | grep -F 'synthetic fixture only'
+          "$binary" --help | grep -F 'report recommendations'
+          "$binary" --help | grep -F 'report validate-recommendation'
+          "$binary" --help | grep -F 'intelligence prepare'
           brew uninstall --formula geomichelon/aiseeu-alpha-ci/aiseeu-alpha
           brew untap geomichelon/aiseeu-alpha-ci
